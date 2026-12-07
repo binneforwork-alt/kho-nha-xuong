@@ -33,7 +33,9 @@ function loadHtml() {
   return HtmlService.createHtmlOutputFromFile('Index');
 }
 
-function doGet() {
+function doGet(e) {
+  // Trang công khai trên GitHub Pages gọi ?api=data để lấy dữ liệu dạng JSON.
+  if (e && e.parameter && e.parameter.api === 'data') return json(publicData());
   return loadHtml()
     .setTitle('Kho thông tin nhà xưởng')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
@@ -79,4 +81,28 @@ function setStatus(rowNum, expectedName, status, who) {
     lock.releaseLock();
   }
   return getData();
+}
+
+// ===== API cho trang công khai (GitHub Pages) =====
+// Không trả link Google Sheets ra ngoài.
+function publicData() {
+  var d = getData();
+  delete d.url;
+  return d;
+}
+
+function json(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// Trang công khai gửi POST (text/plain, nội dung JSON) để đổi trạng thái.
+function doPost(e) {
+  try {
+    var b = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (b.api !== 'status') throw new Error('Yêu cầu không hợp lệ.');
+    setStatus(b.row, b.name, b.status, b.who);
+    return json({ ok: true, data: publicData() });
+  } catch (err) {
+    return json({ ok: false, error: String(err && err.message || err) });
+  }
 }
