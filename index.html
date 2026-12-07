@@ -180,7 +180,7 @@ function copy(text,label){
 }
 function st(x){return ST[String(x.trangThai||"").trim().toLowerCase()]||null}
 function load(d){
-  sheetUrl=d.url||"";$("#sheetBtn").href=sheetUrl||"#";
+  sheetUrl=d.url||(window.KHO_SHEET_URL||"").trim();$("#sheetBtn").href=sheetUrl||"#";
   var H=d.xuong.h,RN=d.xuong.rowNums||[];
   var isZh=H.map(function(h){return ZHRE.test(String(h))});
   var base=H.map(function(h){return String(h).replace(ZHRE,"").trim().toLowerCase()});

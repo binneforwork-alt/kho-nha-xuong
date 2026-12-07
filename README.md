@@ -11,4 +11,4 @@ Trang thông tin nhà xưởng cho Marketing. Dữ liệu lấy trực tiếp t�
 2. Sửa `cau-hinh.js`: dán link /exec vào `KHO_API_URL`.
 3. GitHub: **Settings > Pages > Branch: main, thư mục / (root) > Save**. Sau 1–2 phút trang có ở `https://binneforwork-alt.github.io/kho-nha-xuong/`.
 
-Trang công khai không chứa link Google Sheets. Ai mở trang cũng đổi được trạng thái nhà xưởng, giống link web app.
+Trang công khai có nút mở Google Sheets (link trong `cau-hinh.js`). Sheet chỉ chia sẻ cho người được mời, nên người lạ bấm vào không mở được. Ai mở trang cũng đổi được trạng thái nhà xưởng nhưng bắt buộc nhập tên.
