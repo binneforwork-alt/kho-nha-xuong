@@ -87,8 +87,25 @@ main{padding-block:24px 64px}
 .lang button{border:1px solid rgba(255,255,255,.5);background:none;color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer}
 .lang button[aria-pressed=true]{background:#fff;color:var(--brand);font-weight:700}
 .memo{background:var(--panel);border-radius:10px;padding:12px 14px;white-space:pre-wrap}
+.views{display:flex;gap:6px}
+.info{display:grid;gap:28px}
+.info h2{font-size:20px;margin:0 0 10px;color:var(--brand)}
+.itab{width:100%;border-collapse:collapse;font-size:15px;table-layout:fixed}
+.itab th:first-child{width:26%}
+.itab th{text-align:left;font:700 13px Montserrat,sans-serif;color:var(--mute);padding:8px;border-bottom:2px solid var(--line)}
+.itab td{border-top:1px solid var(--line);padding:10px 8px;vertical-align:top;overflow-wrap:anywhere}
+.itab td:first-child{font-weight:600}
+.itab .src{display:block;font-size:12px;color:var(--mute);margin-top:4px;font-weight:400}
+.miss{background:#fde8e8;color:#a32020;border-radius:4px;padding:1px 6px;font-size:13px;font-weight:600}
+.lv{font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;margin-right:6px;white-space:nowrap}
+.lv-ok{background:var(--okbg);color:var(--ok)}.lv-chk{background:var(--wipbg);color:var(--wip)}.lv-miss{background:#fde8e8;color:#a32020}
+.kb{display:grid;gap:12px}
+.kb div b{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}
+.kb div p{margin:0;white-space:pre-wrap}
+.req{color:#c62828;font-weight:700}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;z-index:40;font-size:15px}
 @media(max-width:760px){.top .wrap{grid-template-columns:1fr;gap:20px}}
+@media(max-width:700px){.itab{table-layout:auto}.itab thead{display:none}.itab tr{display:grid;border-top:1px solid var(--line)}.itab td{border:0;padding:4px 8px}}
 @media(max-width:600px){.tally{grid-template-columns:repeat(2,minmax(0,1fr))}.dsec,.dhead{padding-left:16px;padding-right:16px}.list li{grid-template-columns:auto 1fr}.list .d{grid-column:2}}
 </style>
 </head>
@@ -98,6 +115,7 @@ main{padding-block:24px 64px}
   <div class="tally" id="tally"></div>
 </div></header>
 <div class="tools band"><div class="wrap">
+  <div class="views" id="views"><button type="button" class="chip" data-view="xuong" data-t="vXuong"></button><button type="button" class="chip" data-view="chung" data-t="vChung"></button></div>
   <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" autocomplete="off"></label>
   <div class="chips" id="chips"></div>
   <button class="btn" id="reload" type="button" data-t="reload"></button>
@@ -106,6 +124,7 @@ main{padding-block:24px 64px}
 <main class="band"><div class="wrap">
   <div id="msg" class="empty"><h3 data-t="loading"></h3></div>
   <div class="grid" id="grid"></div>
+  <div class="info" id="info" hidden></div>
 </div></main>
 <div id="ov" class="ov" hidden></div>
 <div id="toast" class="toast" hidden></div>
@@ -114,8 +133,8 @@ main{padding-block:24px 64px}
 var ST={"chưa cho thuê":{c:"t-chua",col:"#2fbf71",zh:"待租"},"đang xây dựng":{c:"t-xay",col:"#ffb547",zh:"在建"},"đã cho thuê":{c:"t-da",col:"#b8c2d0",zh:"已租"}};
 var ORDER=["Chưa cho thuê","Đang xây dựng","Đã cho thuê"];
 var I18N={
-vi:{title:"Kho thông tin nhà xưởng",sub:"Thông số, hình ảnh, trạng thái và bài quảng cáo của từng dự án, gom về một chỗ cho Marketing.",total:"Tổng dự án",search:"Tìm theo tên, KCN, địa chỉ…",reload:"Tải lại",sheet:"Thêm / sửa trong Google Sheets",all:"Tất cả",loading:"Đang tải dữ liệu…",noItems:"Chưa có nhà xưởng nào",noItemsP:"Thêm dòng mới trong tab Nhà xưởng của Google Sheets.",noRes:"Không có kết quả",noResP:"Thử bỏ bộ lọc hoặc từ khóa khác.",noCover:"Chưa có ảnh bìa",price:"Giá thuê",contact:"Giá thuê: liên hệ",posts:" bài đăng",updated:"Cập nhật ",back:"← Danh sách",copyAll:"Sao chép thông tin",editSheet:"Sửa trong Sheets",chg:"Đổi trạng thái",who:"Tên người đổi (không bắt buộc)",whoPh:"VD: Lan - Marketing",folder:"📁 Mở thư mục ảnh",noFolder:"Chưa gắn link thư mục ảnh.",doc:"📄 Brochure / tài liệu",specs:"Thông số kỹ thuật",specsHint:"Bấm một dòng để sao chép",noSpecs:"Chưa có thông số.",ads:"Bài đăng quảng cáo đã triển khai",adsN:" bài",noAds:"Chưa có bài đăng nào được ghi lại.",notes:"Ghi chú cho Marketing",last:"Cập nhật lần cuối ",by:" bởi ",copied:"Đã sao chép ",copyFail:"Không sao chép được, hãy bôi đen để chép",info:"thông tin dự án",saving:"Đang lưu…",saved:"Đã đổi trạng thái thành ",saveErr:"Chưa lưu được: ",reloading:"Đang tải lại…",status:"Trạng thái",specsCap:"THÔNG SỐ KỸ THUẬT",folderTxt:"Thư mục ảnh",other:"Khác",needGas:"Trang này cần chạy từ Google Apps Script",readErr:"Không đọc được dữ liệu"},
-zh:{title:"厂房信息库",sub:"各项目的技术参数、图片、状态和广告帖子集中在一处，方便市场部查找。",total:"项目总数",search:"按名称、工业园、地址搜索…",reload:"刷新",sheet:"在 Google 表格中添加 / 编辑",all:"全部",loading:"正在加载数据…",noItems:"暂无厂房",noItemsP:"请在 Google 表格的 Nhà xưởng 工作表中添加新行。",noRes:"没有结果",noResP:"请清除筛选或换个关键词。",noCover:"暂无封面图",price:"租金",contact:"租金：面议",posts:" 条广告",updated:"更新于 ",back:"← 返回列表",copyAll:"复制信息",editSheet:"在表格中编辑",chg:"更改状态",who:"修改人姓名（可不填）",whoPh:"例如：Lan - 市场部",folder:"📁 打开图片文件夹",noFolder:"尚未添加图片文件夹链接。",doc:"📄 宣传册 / 资料",specs:"技术参数",specsHint:"点击某一行即可复制",noSpecs:"暂无参数。",ads:"已发布的广告帖子",adsN:" 条",noAds:"尚未记录广告帖子。",notes:"市场部备注",last:"最后更新 ",by:"，更新人 ",copied:"已复制 ",copyFail:"无法复制，请手动选中后复制",info:"项目信息",saving:"正在保存…",saved:"状态已更改为 ",saveErr:"保存失败：",reloading:"正在刷新…",status:"状态",specsCap:"技术参数",folderTxt:"图片文件夹",other:"其他",needGas:"此页面需通过 Google Apps Script 运行",readErr:"无法读取数据"}};
+vi:{title:"Kho thông tin nhà xưởng",sub:"Thông số, hình ảnh, trạng thái và bài quảng cáo của từng dự án, gom về một chỗ cho Marketing.",total:"Tổng dự án",search:"Tìm theo tên, KCN, địa chỉ…",reload:"Tải lại",sheet:"Thêm / sửa trong Google Sheets",all:"Tất cả",loading:"Đang tải dữ liệu…",noItems:"Chưa có nhà xưởng nào",noItemsP:"Thêm dòng mới trong tab Nhà xưởng của Google Sheets.",noRes:"Không có kết quả",noResP:"Thử bỏ bộ lọc hoặc từ khóa khác.",noCover:"Chưa có ảnh bìa",price:"Giá thuê",contact:"Giá thuê: liên hệ",posts:" bài đăng",updated:"Cập nhật ",back:"← Danh sách",copyAll:"Sao chép thông tin",editSheet:"Sửa trong Sheets",chg:"Đổi trạng thái",who:"Tên người đổi (bắt buộc)",whoPh:"VD: Lan - Marketing",folder:"📁 Mở thư mục ảnh",noFolder:"Chưa gắn link thư mục ảnh.",doc:"📄 Brochure / tài liệu",specs:"Thông số kỹ thuật",specsHint:"Bấm một dòng để sao chép",noSpecs:"Chưa có thông số.",ads:"Bài đăng quảng cáo đã triển khai",adsN:" bài",noAds:"Chưa có bài đăng nào được ghi lại.",notes:"Ghi chú cho Marketing",last:"Cập nhật lần cuối ",by:" bởi ",copied:"Đã sao chép ",copyFail:"Không sao chép được, hãy bôi đen để chép",info:"thông tin dự án",saving:"Đang lưu…",saved:"Đã đổi trạng thái thành ",saveErr:"Chưa lưu được: ",reloading:"Đang tải lại…",status:"Trạng thái",specsCap:"THÔNG SỐ KỸ THUẬT",folderTxt:"Thư mục ảnh",other:"Khác",needGas:"Trang này cần chạy từ Google Apps Script",readErr:"Không đọc được dữ liệu",vXuong:"Nhà xưởng",vChung:"Thông tin chung KCN",searchInfo:"Tìm trong thông tin chung…",noInfo:"Chưa có tab KB - Thông tin chung",noInfoP:"Thêm tab KB - Thông tin chung trong Google Sheets.",colItem:"Hạng mục",kbTitle:"Hồ sơ bán hàng",needWho:"Hãy nhập tên người đổi trước khi đổi trạng thái.",srcL:"Nguồn: "},
+zh:{title:"厂房信息库",sub:"各项目的技术参数、图片、状态和广告帖子集中在一处，方便市场部查找。",total:"项目总数",search:"按名称、工业园、地址搜索…",reload:"刷新",sheet:"在 Google 表格中添加 / 编辑",all:"全部",loading:"正在加载数据…",noItems:"暂无厂房",noItemsP:"请在 Google 表格的 Nhà xưởng 工作表中添加新行。",noRes:"没有结果",noResP:"请清除筛选或换个关键词。",noCover:"暂无封面图",price:"租金",contact:"租金：面议",posts:" 条广告",updated:"更新于 ",back:"← 返回列表",copyAll:"复制信息",editSheet:"在表格中编辑",chg:"更改状态",who:"修改人姓名（必填）",whoPh:"例如：Lan - 市场部",folder:"📁 打开图片文件夹",noFolder:"尚未添加图片文件夹链接。",doc:"📄 宣传册 / 资料",specs:"技术参数",specsHint:"点击某一行即可复制",noSpecs:"暂无参数。",ads:"已发布的广告帖子",adsN:" 条",noAds:"尚未记录广告帖子。",notes:"市场部备注",last:"最后更新 ",by:"，更新人 ",copied:"已复制 ",copyFail:"无法复制，请手动选中后复制",info:"项目信息",saving:"正在保存…",saved:"状态已更改为 ",saveErr:"保存失败：",reloading:"正在刷新…",status:"状态",specsCap:"技术参数",folderTxt:"图片文件夹",other:"其他",needGas:"此页面需通过 Google Apps Script 运行",readErr:"无法读取数据",vXuong:"厂房",vChung:"工业园概况",searchInfo:"在概况中搜索…",noInfo:"暂无 KB - Thông tin chung 工作表",noInfoP:"请在 Google 表格中添加该工作表。",colItem:"项目",kbTitle:"销售资料",needWho:"请先填写修改人姓名再更改状态。",srcL:"来源："}};
 // Tên cột thông số thường gặp, dịch sẵn sang tiếng Trung.
 var HZ={"diện tích mỗi xưởng":"每间厂房面积","tổng diện tích đất":"土地总面积","tổng diện tích cho thuê":"可租总面积","số lượng xưởng":"厂房数量","chiều cao nhà xưởng":"厂房高度","tải trọng sàn":"地面承重","văn phòng":"办公室","hệ thống pccc":"消防系统","thời hạn thuê tối thiểu":"最短租期","thời gian bàn giao":"交付时间","khu công nghiệp":"工业园","địa chỉ":"地址"};
 var CHZ={"khác":"其他","báo / pr":"新闻 / 公关","sàn bđs":"房产平台"};
@@ -129,7 +148,7 @@ function driveImg(u){u=String(u||"").trim();var m=u.match(/\/d\/([\w-]{20,})/)||
 function stName(v){var o=ST[String(v||"").trim().toLowerCase()];return lang==="zh"&&o?o.zh:String(v||"")}
 function hName(h){var b=String(h).trim();return lang==="zh"&&HZ[b.toLowerCase()]?HZ[b.toLowerCase()]:b}
 function chName(c){var k=String(c||"").trim().toLowerCase();return lang==="zh"&&CHZ[k]?CHZ[k]:(c||T("other"))}
-var items=[],ads=[],sheetUrl="",filter="all",q="",openId=null;
+var items=[],ads=[],sheetUrl="",filter="all",q="",openId=null,view="xuong",chung={h:[],rows:[]},hoso={};
 // Cột có vai trò riêng, nhận diện theo tên tiêu đề; mọi cột khác là thông số kỹ thuật.
 // Cột có đuôi "(中文)" là bản tiếng Trung của cột cùng tên, hiện khi chọn 中文.
 var ROLE=[["ten","tên dự án"],["khu","khu công nghiệp"],["diaChi","địa chỉ"],["trangThai","trạng thái"],["gia","giá thuê"],["thuMuc","thư mục ảnh"],["anhBia","ảnh bìa"],["taiLieu","brochure"],["soBai","số bài đăng"],["ghiChu","ghi chú"],["capNhat","cập nhật lần cuối"],["nguoi","người cập nhật"]];
@@ -158,6 +177,8 @@ function load(d){
   function col(w){for(var i=0;i<A.length;i++)if(A[i].indexOf(w)>=0&&!ZHRE.test(A[i]))return i;return -1}
   var c={p:col("dự án"),k:col("kênh"),t:col("tiêu đề"),u:col("link"),n:col("ngày"),g:col("người")};
   ads=d.bai.rows.map(function(r){return{p:r[c.p]||"",k:r[c.k]||"",t:r[c.t]||"",u:r[c.u]||"",n:r[c.n]||"",g:c.g>=0?r[c.g]:""}});
+  chung=d.chung||{h:[],rows:[]};
+  hoso={};var HH=(d.hoso&&d.hoso.h)||[];((d.hoso&&d.hoso.rows)||[]).forEach(function(r){hoso[String(r[0]).trim()]={h:HH,r:r}});
   render();
 }
 function adsOf(x){return ads.filter(function(a){return a.p.trim()===String(x.ten).trim()})}
@@ -165,7 +186,9 @@ function sv(r){return lang==="zh"&&r[2]?r[2]:r[1]}
 function applyStatic(){
   document.documentElement.lang=lang==="zh"?"zh-CN":"vi";document.title=T("title");
   var els=document.querySelectorAll("[data-t]");for(var i=0;i<els.length;i++)els[i].textContent=T(els[i].getAttribute("data-t"));
-  $("#q").placeholder=T("search");
+  $("#q").placeholder=T(view==="chung"?"searchInfo":"search");
+  var vb=document.querySelectorAll("[data-view]");for(var k=0;k<vb.length;k++)vb[k].setAttribute("aria-pressed",vb[k].getAttribute("data-view")===view);
+  $("#chips").hidden=view!=="xuong";
   var lb=document.querySelectorAll("[data-lang]");for(var j=0;j<lb.length;j++)lb[j].setAttribute("aria-pressed",lb[j].getAttribute("data-lang")===lang);
 }
 function render(){
@@ -175,6 +198,8 @@ function render(){
   $("#tally").innerHTML='<button data-f="all"><b>'+items.length+'</b><span>'+T("total")+'</span></button>'+ORDER.map(function(s){return'<button data-f="'+esc(s)+'"><b>'+n[s]+'</b><span>'+esc(stName(s))+'</span></button>'}).join("")+'<div class="strip">'+ORDER.map(function(s){return'<i style="width:'+(n[s]/tot*100)+'%;background:'+ST[s.toLowerCase()].col+'"></i>'}).join("")+'</div>';
   $("#chips").innerHTML=[["all",T("all")]].concat(ORDER.map(function(s){return[s,stName(s)]})).map(function(p){return'<button class="chip" data-f="'+esc(p[0])+'" aria-pressed="'+(filter===p[0])+'">'+esc(p[1])+'</button>'}).join("");
   var nq=norm(q);
+  if(view==="chung"){$("#grid").innerHTML="";$("#grid").hidden=true;renderInfo(nq);return}
+  $("#grid").hidden=false;$("#info").hidden=true;
   var v=items.filter(function(x){return(filter==="all"||String(x.trangThai).trim().toLowerCase()===filter.toLowerCase())&&(!nq||norm([x.ten,x.khu,x.diaChi,x.zh.ten,x.zh.khu,x.zh.diaChi].join(" ")).indexOf(nq)>=0)});
   var m=$("#msg");
   if(!items.length){m.hidden=false;m.innerHTML="<h3>"+T("noItems")+"</h3><p>"+T("noItemsP")+"</p>"}
@@ -182,6 +207,28 @@ function render(){
   else m.hidden=true;
   $("#grid").innerHTML=v.map(card).join("");
   if(openId&&!$("#ov").hidden)openDetail(openId);
+}
+function cellHtml(v){v=String(v||"");return v.split("CẦN BỔ SUNG").map(function(p){return esc(p)}).join('<span class="miss">CẦN BỔ SUNG</span>')}
+function lvHtml(v){if(!v)return"";var k=norm(v);var c=k.indexOf("da xac nhan")>=0?"lv-ok":k.indexOf("can bo sung")>=0?"lv-miss":"lv-chk";return'<span class="lv '+c+'">'+esc(v)+'</span>'}
+function renderInfo(nq){
+  var box=$("#info"),m=$("#msg");box.hidden=false;
+  var H=(chung.h||[]).map(function(h){return norm(h)});
+  function ci(w){for(var i=0;i<H.length;i++)if(H[i].indexOf(w)>=0)return i;return -1}
+  var cG=ci("nhom"),cI=ci("hang muc"),c1=ci("huong 1"),c2=ci("huong 2"),cS=ci("nguon"),cL=ci("tin cay"),cN=ci("ghi chu");
+  if(!(chung.rows||[]).length){m.hidden=false;m.innerHTML="<h3>"+T("noInfo")+"</h3><p>"+T("noInfoP")+"</p>";box.innerHTML="";return}
+  var rows=chung.rows.filter(function(r){return!nq||norm(r.join(" ")).indexOf(nq)>=0});
+  if(!rows.length){m.hidden=false;m.innerHTML="<h3>"+T("noRes")+"</h3><p>"+T("noResP")+"</p>";box.innerHTML="";return}
+  m.hidden=true;
+  function g(r,i){return i>=0?(r[i]||""):""}
+  var groups=[],byG={};rows.forEach(function(r){var gn=g(r,cG);if(!byG[gn]){byG[gn]=[];groups.push(gn)}byG[gn].push(r)});
+  box.innerHTML=groups.map(function(gn){return'<section><h2>'+esc(gn)+'</h2><table class="itab"><thead><tr><th>'+esc(T("colItem"))+'</th><th>'+esc(chung.h[c1]||"")+'</th><th>'+esc(chung.h[c2]||"")+'</th></tr></thead><tbody>'+
+    byG[gn].map(function(r){var src=[lvHtml(g(r,cL)),g(r,cS)?esc(T("srcL")+g(r,cS)):"",esc(g(r,cN))].filter(Boolean).join(" ");
+      return'<tr><td>'+esc(g(r,cI))+(src?'<span class="src">'+src+'</span>':"")+'</td><td>'+cellHtml(g(r,c1))+'</td><td>'+cellHtml(g(r,c2))+'</td></tr>'}).join("")+'</tbody></table></section>'}).join("");
+}
+function kbHtml(x){
+  var k=hoso[String(x.ten||"").trim()];if(!k)return"";
+  var out=[];k.h.forEach(function(h,i){var hs=String(h).trim();if(/^(6|7|8|9|10)\./.test(hs)||/vị trí trong kcn|dòng sản phẩm/i.test(hs)){var v=String(k.r[i]||"").trim();if(v)out.push('<div><b>'+esc(hs.replace(/^\d+\.\s*/,""))+'</b><p>'+cellHtml(v)+'</p></div>')}});
+  return out.length?'<div class="dsec"><h3>'+esc(T("kbTitle"))+'</h3><div class="kb">'+out.join("")+'</div></div>':"";
 }
 function card(x){
   var s=st(x),img=driveImg(x.anhBia),gia=V(x,"gia");
@@ -207,10 +254,11 @@ function openDetail(id){
   (img?'<img class="cover" src="'+esc(img)+'" alt="" referrerpolicy="no-referrer">':"")+
   '<div class="dsec">'+(s?'<span class="tag '+s.c+'">'+esc(stName(x.trangThai))+'</span>':"")+'<h2>'+esc(V(x,"ten"))+'</h2><div class="loc">'+esc([V(x,"khu"),V(x,"diaChi")].filter(Boolean).join(" · "))+'</div>'+
   (gia?'<div class="price big">'+esc(T("price"))+": "+esc(gia)+'</div>':"")+
-  (x.row?'<div class="stbox"><strong>'+esc(T("chg"))+'</strong><div class="stbtns">'+ORDER.map(function(o){return'<button type="button" class="sbtn" data-st="'+esc(o)+'" aria-pressed="'+(String(x.trangThai).trim().toLowerCase()===o.toLowerCase())+'">'+esc(stName(o))+'</button>'}).join("")+'</div><label class="note">'+esc(T("who"))+' <input id="who" value="'+esc(getWho())+'" placeholder="'+esc(T("whoPh"))+'"></label><span class="note" id="stmsg"></span></div>':"")+
+  (x.row?'<div class="stbox"><strong>'+esc(T("chg"))+'</strong><div class="stbtns">'+ORDER.map(function(o){return'<button type="button" class="sbtn" data-st="'+esc(o)+'" aria-pressed="'+(String(x.trangThai).trim().toLowerCase()===o.toLowerCase())+'">'+esc(stName(o))+'</button>'}).join("")+'</div><label class="note"><span class="req">*</span> '+esc(T("who"))+' <input id="who" required minlength="2" value="'+esc(getWho())+'" placeholder="'+esc(T("whoPh"))+'"></label><span class="note" id="stmsg"></span></div>':"")+
   '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">'+(fol?'<a class="btn" href="'+esc(fol)+'" target="_blank" rel="noopener">'+esc(T("folder"))+'</a>':'<span class="note">'+esc(T("noFolder"))+'</span>')+(doc?'<a class="btn" href="'+esc(doc)+'" target="_blank" rel="noopener">'+esc(T("doc"))+'</a>':"")+'</div></div>'+
   '<div class="dsec"><h3>'+esc(T("specs"))+' <span class="note">'+esc(T("specsHint"))+'</span></h3>'+(x.specs.length?'<table class="spec"><tbody>'+x.specs.map(function(r,i){return'<tr data-cp="'+i+'"><td>'+esc(hName(r[0]))+'</td><td>'+esc(sv(r))+'</td></tr>'}).join("")+'</tbody></table>':'<p class="note">'+esc(T("noSpecs"))+'</p>')+'</div>'+
   '<div class="dsec"><h3>'+esc(T("ads"))+' <span class="note">'+a.length+esc(T("adsN"))+'</span></h3>'+(a.length?'<ul class="list">'+a.map(function(b){return'<li><span class="ch">'+esc(chName(b.k))+'</span><span class="t">'+link(b.u,b.t||b.u)+'</span><span class="d">'+esc(b.n)+'</span></li>'}).join("")+'</ul>':'<p class="note">'+esc(T("noAds"))+'</p>')+'</div>'+
+  kbHtml(x)+
   (gc?'<div class="dsec"><h3>'+esc(T("notes"))+'</h3><div class="memo">'+esc(gc)+'</div></div>':"")+
   '<div class="dsec note">'+(x.capNhat?esc(T("last"))+esc(x.capNhat):"")+(x.nguoi?esc(T("by"))+esc(x.nguoi):"")+'</div></div>';
   var ov=$("#ov");ov.hidden=false;
@@ -223,7 +271,9 @@ function openDetail(id){
 function getWho(){try{return localStorage.getItem("khoWho")||""}catch(e){return""}}
 function changeStatus(x,stv){
   if(String(x.trangThai).trim().toLowerCase()===stv.toLowerCase())return;
-  var who=($("#who")||{}).value||"";try{localStorage.setItem("khoWho",who)}catch(e){}
+  var who=String(($("#who")||{}).value||"").trim();
+  if(who.length<2){$("#stmsg").textContent=T("needWho");var wi=$("#who");if(wi)wi.focus();return}
+  try{localStorage.setItem("khoWho",who)}catch(e){}
   var bs=document.querySelectorAll(".sbtn");for(var i=0;i<bs.length;i++)bs[i].disabled=true;
   $("#stmsg").textContent=T("saving");
   google.script.run.withSuccessHandler(function(d){load(d);openDetail(x.id);toast(T("saved")+stName(stv))}).withFailureHandler(function(err){for(var i=0;i<bs.length;i++)bs[i].disabled=false;$("#stmsg").textContent=T("saveErr")+((err&&err.message)||"")}).setStatus(x.row,x.ten,stv,who);
@@ -231,6 +281,7 @@ function changeStatus(x,stv){
 function closeOv(){$("#ov").hidden=true;$("#ov").innerHTML="";openId=null}
 document.addEventListener("click",function(e){
   var lb=e.target.closest("[data-lang]");if(lb){lang=lb.getAttribute("data-lang");try{localStorage.setItem("khoLang",lang)}catch(er){}render();return}
+  var vw=e.target.closest("[data-view]");if(vw){view=vw.getAttribute("data-view");closeOv();render();return}
   var f=e.target.closest("[data-f]");if(f&&!e.target.closest("#ov")){filter=f.getAttribute("data-f");render();return}
   var o=e.target.closest("[data-open]");if(o)openDetail(o.getAttribute("data-open"));
 });

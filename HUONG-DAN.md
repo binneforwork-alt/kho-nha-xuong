@@ -34,3 +34,14 @@ Giao diện đọc dữ liệu trực tiếp từ file Google Sheets "Kho thông
 - Code.gs mới lấy giao diện từ file `giao-dien.html` mới nhất trong thư mục Drive "Kho nhà xưởng - giao diện web (không xóa)". Claude cập nhật giao diện bằng cách tải file mới vào thư mục này, trang web đổi ngay, không cần dán lại hay triển khai lại.
 - Không xóa hoặc đổi tên thư mục và file đó. Nếu thư mục bị mất, trang tự quay về dùng file Index trong Apps Script.
 - Chỉ khi sửa phần xử lý dữ liệu (Code.gs) mới cần dán lại và triển khai phiên bản mới.
+
+## Bắt buộc ghi tên người sửa và nhật ký chỉnh sửa (làm 1 lần)
+1. Dán lại toàn bộ `Code.gs` mới vào Apps Script (giữ ID Sheet và ID thư mục Drive thật), bấm **Lưu**.
+2. Ở thanh trên cùng, chọn hàm **caiDatNhatKy** trong danh sách hàm, bấm **Chạy**. Google hỏi quyền thì bấm **Cho phép**. Tab "Nhật ký chỉnh sửa" sẽ xuất hiện trong Sheet.
+3. **Triển khai > Quản lý việc triển khai > bút chì > Phiên bản mới > Triển khai**. Link /exec giữ nguyên.
+
+Sau đó:
+- Sửa bất kỳ ô nào trong tab Nhà xưởng hoặc các tab KB: ô "Người cập nhật" của dòng đó tự xoá và tô đỏ, cột "Cập nhật lần cuối" tự ghi giờ. Gõ tên vào ô đỏ là xong.
+- Đổi trạng thái trên trang web bắt buộc nhập tên.
+- Mọi thay đổi được ghi vào tab "Nhật ký chỉnh sửa" (tab này bị khoá, chỉ script ghi).
+- Trang web có thêm mục **Thông tin chung KCN** (đọc tab KB - Thông tin chung) và phần **Hồ sơ bán hàng** trong từng nhà xưởng (đọc tab KB - Hồ sơ sản phẩm).
